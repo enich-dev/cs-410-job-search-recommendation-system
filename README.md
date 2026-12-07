@@ -19,7 +19,72 @@ Open the home page at [localhost:8501](http://localhost:8501).
 
 ### Search and ranking
 
-<!-- Add how to run and use the retrieval code here. -->
+The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Document Frequency) and cosine similarity to retrieve and rank job postings based on user queries.
+
+#### Implementation
+
+- Loads job postings from the CSV dataset.
+- Combines job titles, skills, and descriptions into searchable text.
+- Uses unigram tokenization while preserving technical terms such as C++, C#, and .NET.
+- Constructs TF-IDF vectors for job postings and search queries.
+- Calculates cosine similarity to determine relevance.
+- Supports location and experience-level filtering.
+- Returns the top-k results in descending order of relevance.
+- Caches the search index to avoid rebuilding it for every query.
+
+#### Dependencies
+
+The search engine requires scikit-learn. Install it using:
+
+```sh
+python -m pip install "scikit-learn>=1.5,<2"
+```
+
+#### Example usage
+
+```python
+from search_engine import search_jobs
+
+results = search_jobs(
+    query_text="software engineer",
+    filters={"location": "Denver"},
+    top_k=5
+)
+
+for job in results:
+    print(job["title"], job["search_score"])
+```
+
+The `search_jobs()` function accepts three parameters:
+
+- `query_text`: Keywords describing the desired job.
+- `filters`: Optional location and experience-level filters.
+- `top_k`: Maximum number of results to return (default: 10).
+
+Each returned job contains its posting information and a `search_score` between 0 and 1. Higher scores indicate greater textual similarity to the query.
+
+#### Testing
+
+The search engine can be tested independently of the Streamlit interface by importing `search_jobs()` into a Python terminal.
+
+Test cases include:
+
+- Keyword searches
+- Location filtering
+- Experience-level filtering
+- Location-only searches
+- Empty queries
+- Unmatched queries
+- Top-k boundaries
+- Cosine similarity score boundaries
+- Consistency of ranked results
+- Technical keyword preservation
+
+#### Limitations
+
+Some job postings contain missing skills and experience-level information. Job descriptions are included in the searchable text to improve retrieval. Postings with unknown experience levels are excluded when a specific experience-level filter is applied.
+
+Search scores represent textual relevance, not the probability of being hired.
 
 ### Resume matching and recommendations
 
