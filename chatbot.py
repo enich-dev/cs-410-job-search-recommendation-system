@@ -1,10 +1,8 @@
 import streamlit as st
 
+from job_cards import RESULT_LIMIT, show_job_cards
 from job_search import search_jobs
 from query_parser import SearchQuery, parse_query
-
-
-RESULT_LIMIT = 5
 
 
 def show_message(message):
@@ -12,12 +10,7 @@ def show_message(message):
     icon = ":material/person:" if role == "user" else ":material/search:"
     with st.chat_message(role, avatar=icon):
         st.write(message["text"])
-        for job in message.get("jobs", []):
-            with st.container(border=True):
-                st.markdown(f"**{job['title']}**")
-                st.caption(f"{job['company_name']} · {job['location']}")
-                with st.expander("Job description"):
-                    st.write(job["description"])
+        show_job_cards(message.get("jobs", []))
 
 
 st.title("Job Search")

@@ -61,11 +61,9 @@ The `search_jobs()` function accepts three parameters:
 
 Each returned job contains its posting information and a `search_score` between 0 and 1. Higher scores indicate greater textual similarity to the query.
 
-#### Testing
+#### Manual checks
 
-The search engine can be tested independently of the Streamlit interface by importing `search_jobs()` into a Python terminal.
-
-Test cases include:
+Import `search_jobs()` into a Python terminal and try a few cases.
 
 - Keyword searches
 - Location filtering
@@ -80,7 +78,7 @@ Test cases include:
 
 #### Limitations
 
-Some job postings contain missing skills and experience-level information. Job descriptions are included in the searchable text to improve retrieval. Postings with unknown experience levels are excluded when a specific experience-level filter is applied.
+Some postings are missing skills. Job descriptions are also included in the searchable text. The experience filter uses the dataset's labels, which can differ from the requirements in the job description.
 
 Search scores represent textual relevance, not the probability of being hired.
 
@@ -90,13 +88,13 @@ Search scores represent textual relevance, not the probability of being hired.
 
 ### Main UI
 
-[`app.py`](app.py) handles the home page and navigation. The home search bar is a placeholder.
+[`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. Each home search starts fresh.
 
 <!-- Add the main UI setup and usage here. -->
 
 ### Chatbot
 
-Choose **Open chatbot** on the home page and try one of these prompts.
+Choose **Open chatbot** on the home page and try one of these prompts. Follow-ups like `Only in Jersey City` keep the previous job title and experience level.
 
 - `Find Java developer jobs`
 - `Only in Jersey City` (after the previous search)
