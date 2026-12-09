@@ -84,7 +84,35 @@ Search scores represent textual relevance, not the probability of being hired.
 
 ### Resume matching and recommendations
 
-<!-- Add how to run and use resume matching here. -->
+The application supports PDF and TXT resume uploads and provides content-based job recommendations using the existing dataset of 996 job postings.
+
+How to use
+
+Start the application and select Open chatbot from the homepage.
+
+Drag and drop a PDF or TXT resume into the Attach a resume (PDF or TXT) uploader, or click Browse files.
+
+Click Find jobs matching this resume.
+
+The application extracts technical skills and displays ranked job recommendations.
+
+Example resumes are available in the sample_resumes/ folder for testing.
+
+Implementation
+
+Resume parsing (resume_parser.py): Extracts text from PDF and TXT resumes using Python and pypdf.
+
+Skill extraction: Uses regular expressions (regex) to identify predefined technical skills, such as Python, SQL, and JavaScript.
+
+Content-based recommendations (recommendation.py): Uses TF-IDF vectorization and cosine similarity from scikit-learn to compare resume content against job descriptions.
+
+Dataset integration (job_data.py): Uses the same 996-job dataset as the regular job search engine.
+
+Chatbot integration (resume_chat.py, chatbot.py): Processes uploaded resumes and displays matching jobs.
+
+The resume recommendation feature operates separately from the regular search engine. Normal chatbot searches continue using the existing query parsing, ranking, and filtering functionality.
+
+Recommendation scores represent textual similarity between the resume and job postings, not the probability of being hired.
 
 ### Main UI
 
