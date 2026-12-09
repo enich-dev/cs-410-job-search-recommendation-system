@@ -1,10 +1,8 @@
 import streamlit as st
 
+from job_cards import RESULT_LIMIT, show_job_cards
 from job_search import search_jobs
 from query_parser import SearchQuery, parse_query
-
-
-RESULT_LIMIT = 5
 
 
 def show_message(message):
@@ -12,22 +10,17 @@ def show_message(message):
     icon = ":material/person:" if role == "user" else ":material/search:"
     with st.chat_message(role, avatar=icon):
         st.write(message["text"])
-        for job in message.get("jobs", []):
-            with st.container(border=True):
-                st.markdown(f"**{job['title']}**")
-                st.caption(f"{job['company_name']} · {job['location']}")
-                with st.expander("Job description"):
-                    st.write(job["description"])
+        show_job_cards(message.get("jobs", []))
 
 
 st.title("Job Search")
-st.caption("Try a job title or a search like “Jobs in Denver.”")
+st.caption("Try a job title or a search like “Jobs in Jersey City.”")
 
 messages = st.session_state.setdefault("messages", [])
 for message in messages:
     show_message(message)
 
-if prompt := st.chat_input("Software engineer in Denver"):
+if prompt := st.chat_input("Java developer in Jersey City"):
     user_message = {"role": "user", "text": prompt}
     messages.append(user_message)
     show_message(user_message)
@@ -37,17 +30,19 @@ if prompt := st.chat_input("Software engineer in Denver"):
         previous = SearchQuery(title=st.session_state.get("active_title", ""))
     query = parse_query(prompt, previous)
     title, location = query.title, query.location
-    requested_filters = " · ".join(filter(None, (query.experience_level, query.skills)))
+    experience = query.experience_level
 
-    if any(char.isalnum() or char == "_" for char in title + location):
+    if experience or any(char.isalnum() or char == "_" for char in title + location):
         st.session_state.active_query = query
-        matches = search_jobs(title, location)
+        matches = search_jobs(title, location, experience)
         count = len(matches)
         label = "job" if count == 1 else "jobs"
         if title:
             label += f" for “{title}”"
         if location:
             label += f" in {location}"
+        if experience:
+            label += f" at {experience}"
 
         if count > RESULT_LIMIT:
             reply = f"Showing {RESULT_LIMIT} of {count} {label}."
@@ -57,10 +52,10 @@ if prompt := st.chat_input("Software engineer in Denver"):
             reply = f"No {label}."
     else:
         matches = []
-        reply = "Try a search like “Jobs in Denver.”"
+        reply = "Try a search like “Jobs in Jersey City.”"
 
-    if requested_filters:
-        reply += f"\n\nRequested filters · {requested_filters}. CSV search uses title and location."
+    if query.skills:
+        reply += f"\n\nSkills requested · {query.skills}. Search uses title, location, and experience."
 
     answer = {"role": "assistant", "text": reply, "jobs": matches[:RESULT_LIMIT]}
     messages.append(answer)

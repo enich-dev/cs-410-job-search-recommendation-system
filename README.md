@@ -15,6 +15,8 @@ Open the home page at [localhost:8501](http://localhost:8501).
 
 ### Dataset and preprocessing
 
+The app uses [`post_edit_trimmed.csv`](post_edit_trimmed.csv), which contains 996 postings with experience labels.
+
 <!-- Add the dataset source and preprocessing steps here. -->
 
 ### Search and ranking
@@ -34,11 +36,7 @@ The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Docum
 
 #### Dependencies
 
-The search engine requires scikit-learn. Install it using:
-
-```sh
-python -m pip install "scikit-learn>=1.5,<2"
-```
+The search engine uses scikit-learn, included in `requirements.txt`.
 
 #### Example usage
 
@@ -46,8 +44,8 @@ python -m pip install "scikit-learn>=1.5,<2"
 from search_engine import search_jobs
 
 results = search_jobs(
-    query_text="software engineer",
-    filters={"location": "Denver"},
+    query_text="java developer",
+    filters={"location": "Jersey City", "experience_level": "entry level"},
     top_k=5
 )
 
@@ -59,15 +57,13 @@ The `search_jobs()` function accepts three parameters:
 
 - `query_text`: Keywords describing the desired job.
 - `filters`: Optional location and experience-level filters.
-- `top_k`: Maximum number of results to return (default: 10).
+- `top_k`: Maximum number of results to return (default: 10). Use `None` for all matches.
 
 Each returned job contains its posting information and a `search_score` between 0 and 1. Higher scores indicate greater textual similarity to the query.
 
-#### Testing
+#### Manual checks
 
-The search engine can be tested independently of the Streamlit interface by importing `search_jobs()` into a Python terminal.
-
-Test cases include:
+Import `search_jobs()` into a Python terminal and try a few cases.
 
 - Keyword searches
 - Location filtering
@@ -82,7 +78,7 @@ Test cases include:
 
 #### Limitations
 
-Some job postings contain missing skills and experience-level information. Job descriptions are included in the searchable text to improve retrieval. Postings with unknown experience levels are excluded when a specific experience-level filter is applied.
+Some postings are missing skills. Job descriptions are also included in the searchable text. The experience filter uses the dataset's labels, which can differ from the requirements in the job description.
 
 Search scores represent textual relevance, not the probability of being hired.
 
@@ -92,23 +88,23 @@ Search scores represent textual relevance, not the probability of being hired.
 
 ### Main UI
 
-[`app.py`](app.py) handles the home page and navigation. The home search bar is a placeholder.
+[`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. Each home search starts fresh.
 
 <!-- Add the main UI setup and usage here. -->
 
 ### Chatbot
 
-Choose **Open chatbot** on the home page and try one of these prompts.
+Choose **Open chatbot** on the home page and try one of these prompts. Follow-ups like `Only in Jersey City` keep the previous job title and experience level.
 
-- `Find software engineering jobs`
-- `Only in Denver` (after the previous search)
-- `Jobs in Denver`
-- `Software engineer in Denver`
-- `Show me marketing coordinator jobs in Denver`
-- `Look for workplace counselor jobs in Denver`
-- `Find entry-level software engineering jobs in Denver`
-- `Find software engineer jobs in Denver that require Java or Python`
+- `Find Java developer jobs`
+- `Only in Jersey City` (after the previous search)
+- `Jobs in Jersey City`
+- `Java developer in Jersey City`
+- `Show me Oracle consultant jobs in Jersey City`
+- `Find entry-level jobs in Jersey City`
+- `Find Java developer jobs in Jersey City at entry level`
+- `Find Java developer jobs in Jersey City that require Java or Python`
 
-The last two prompts show how the chat recognizes experience and skills. The CSV search uses title and location.
+The chatbot sends title, location, and experience to the search engine. The last prompt also displays the requested skills alongside the results.
 
 [`chatbot.py`](chatbot.py) runs the chat screen, and [`query_parser.py`](query_parser.py) handles search phrasing.
