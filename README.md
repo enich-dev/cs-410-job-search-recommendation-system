@@ -42,7 +42,9 @@ The application uses Streamlit, scikit-learn, and pypdf. All required libraries 
 
 The app uses [`post_edit_trimmed.csv`](post_edit_trimmed.csv), which contains 996 postings with experience labels.
 
-<!-- Add the dataset source and preprocessing steps here. -->
+More up-to-date data can be uploaded by uploading `postings.py` and running `postings_trimmer.py` for preprocessing. Current database source is from old linkedin job postings, found in https://www.kaggle.com/datasets/arshkon/linkedin-job-postings/data. 
+
+The seven required fields for functionality are job_id, company_name, title, description, location, formatted_experience_level, and skills_desc.
 
 ### Search and ranking
 
