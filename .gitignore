@@ -1,0 +1,18 @@
+# Local virtual environment
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local operating system and editor files
+.DS_Store
+__MACOSX/
+.vscode/
+
+# Secrets or private resume uploads
+.env
+.env.*
+.streamlit/secrets.toml

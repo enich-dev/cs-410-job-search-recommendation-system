@@ -1,0 +1,13 @@
+Mid-Level Data Analyst
+
+Summary
+Data analyst with three years of experience preparing reports and exploring business data.
+
+Skills
+SQL, Python, Excel, pandas, numpy, data analysis, Git.
+
+Experience
+Data Analyst at Example Retail (2023-2026). Wrote SQL queries, prepared Excel reports, cleaned datasets with pandas, and used Python for monthly reporting.
+
+Education
+Bachelor of Science in Information Systems.

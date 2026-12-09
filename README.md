@@ -84,7 +84,21 @@ Search scores represent textual relevance, not the probability of being hired.
 
 ### Resume matching and recommendations
 
-<!-- Add how to run and use resume matching here. -->
+Member 3 added **PDF/TXT resume parsing and content-based recommendations**.
+
+1. Open the chatbot from the home page.
+2. Drag a PDF/TXT file into **Attach a resume (PDF or TXT)** (or browse for it).
+3. Click **Find jobs matching this resume** to extract technical skills and see up to
+   ten jobs ranked by TF-IDF/cosine similarity to the resume.
+4. Remove the attachment in the uploader to clear it. Ordinary typed chatbot searches
+   always use the original ranked search, experience filter and job cards.
+
+Resume matching uses the same active job postings loaded by `search_engine.get_engine()`
+(currently 996 rows in `post_edit_trimmed.csv`), **not** the older 300-job ZIP.
+The score is textual similarity, not a probability of being hired. Resumes with no
+recognized technical skills return no recommendations rather than weak matches.
+See fictional uploads in `sample_resumes/`, and run integration checks with
+`python -m unittest discover -s tests -v`.
 
 ### Main UI
 

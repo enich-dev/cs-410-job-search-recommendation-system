@@ -1,0 +1,16 @@
+Beginner Python Student
+
+Summary
+First-year college student looking for a beginner programming internship.
+
+Skills
+Python, Git.
+
+Projects
+Made a small Python calculator and a class assignment that reads a text file. Used Git to save changes.
+
+Experience
+No professional programming experience.
+
+Education
+Currently studying computer science.
