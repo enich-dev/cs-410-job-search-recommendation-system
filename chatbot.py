@@ -32,9 +32,9 @@ if prompt := st.chat_input("Java developer in Jersey City"):
     title, location = query.title, query.location
     experience = query.experience_level
 
-    if experience or any(char.isalnum() or char == "_" for char in title + location):
+    if experience or query.skills or any(char.isalnum() or char == "_" for char in title + location):
         st.session_state.active_query = query
-        matches = search_jobs(title, location, experience)
+        matches = search_jobs(title, location, experience, query.skills)
         count = len(matches)
         label = "job" if count == 1 else "jobs"
         if title:
@@ -43,6 +43,8 @@ if prompt := st.chat_input("Java developer in Jersey City"):
             label += f" in {location}"
         if experience:
             label += f" at {experience}"
+        if query.skills:
+            label += f" requiring {query.skills}"
 
         if count > RESULT_LIMIT:
             reply = f"Showing {RESULT_LIMIT} of {count} {label}."
@@ -53,9 +55,6 @@ if prompt := st.chat_input("Java developer in Jersey City"):
     else:
         matches = []
         reply = "Try a search like “Jobs in Jersey City.”"
-
-    if query.skills:
-        reply += f"\n\nSkills requested · {query.skills}. Search uses title, location, and experience."
 
     answer = {"role": "assistant", "text": reply, "jobs": matches[:RESULT_LIMIT]}
     messages.append(answer)

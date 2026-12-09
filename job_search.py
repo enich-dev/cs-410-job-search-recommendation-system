@@ -11,10 +11,11 @@ class JobPosting(TypedDict):
     description: str
 
 
-def search_jobs(title: str, location: str, experience_level: str = "") -> list[JobPosting]:
-    """Return all matches in ranked order so the chat can show the total."""
+def search_jobs(title: str, location: str, experience_level: str = "", skills: str = "") -> list[JobPosting]:
+    """Return all matches in ranked order so the app can show the total."""
     filters = {
         "location": location,
         "experience_level": normalize(experience_level).removesuffix(" level"),
+        "skills": skills,
     }
     return ranked_search(title, filters=filters, top_k=None)
