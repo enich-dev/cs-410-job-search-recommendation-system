@@ -50,20 +50,30 @@ The seven required fields for functionality are job_id, company_name, title, des
 
 The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Document Frequency) and cosine similarity to retrieve and rank job postings based on user queries.
 
-#### Implementation
+#### Features
 
 - Loads job postings from the CSV dataset.
 - Combines job titles, skills, and descriptions into searchable text.
-- Uses unigram tokenization while preserving technical terms such as C++, C#, and .NET.
 - Constructs TF-IDF vectors for job postings and search queries.
-- Calculates cosine similarity to determine relevance.
-- Supports location and experience-level filtering.
+- Calculates cosine similarity to rank results by relevance.
+- Supports location, experience-level, and skills filtering.
+- Supports AND and OR Boolean expressions for skills filtering.
+- Matches requested skills directly against the dataset's skills field.
+- Preserves technical keywords such as C++, C#, .NET, and Node.js.
+- Supports case-insensitive matching and keyword normalization.
+- Supports singular and plural keyword variations.
+- Removes duplicate job postings.
+- Handles empty queries and searches with no matching results.
+- Caches the search index to improve performance.
 - Returns the top-k results in descending order of relevance.
-- Caches the search index to avoid rebuilding it for every query.
 
 #### Dependencies
 
-The search engine uses scikit-learn, included in `requirements.txt`.
+Install scikit-learn:
+
+```sh
+python -m pip install "scikit-learn>=1.5,<2"
+```
 
 #### Example usage
 
@@ -71,43 +81,82 @@ The search engine uses scikit-learn, included in `requirements.txt`.
 from search_engine import search_jobs
 
 results = search_jobs(
-    query_text="java developer",
-    filters={"location": "Jersey City", "experience_level": "entry level"},
+    query_text="developer",
+    filters={
+        "location": "Atlanta",
+        "skills": "Java or Python"
+    },
     top_k=5
 )
 
 for job in results:
-    print(job["title"], job["search_score"])
+    print(job["title"], job["skills"], job["search_score"])
 ```
 
-The `search_jobs()` function accepts three parameters:
+#### Function parameters
 
 - `query_text`: Keywords describing the desired job.
-- `filters`: Optional location and experience-level filters.
-- `top_k`: Maximum number of results to return (default: 10). Use `None` for all matches.
+- `filters`: Optional dictionary containing location, experience level, and skills.
+- `top_k`: Maximum number of results to return (default: 10). Use `None` to return all matching results.
 
-Each returned job contains its posting information and a `search_score` between 0 and 1. Higher scores indicate greater textual similarity to the query.
+#### Skills filtering
 
-#### Manual checks
+The search engine supports Boolean expressions to enforce skill requirements.
 
-Import `search_jobs()` into a Python terminal and try a few cases.
+| Expression | Matching requirement |
+| --- | --- |
+| Java | Must contain Java |
+| Java or Python | Must contain at least one skill |
+| Java and Python | Must contain both skills |
+| Java and Python and SQL | Must contain all three skills |
+| Java and Python or SQL | Must contain both Java and Python, or SQL |
 
-- Keyword searches
-- Location filtering
-- Experience-level filtering
-- Location-only searches
-- Empty queries
-- Unmatched queries
+AND takes precedence over OR. Skills are matched directly against the dataset's skills field. For example, JavaScript does not qualify as a match for Java.
+
+#### Search results
+
+The function returns a list of dictionaries containing:
+
+- `job_id`
+- `title`
+- `company`
+- `company_name`
+- `location`
+- `experience_level`
+- `skills`
+- `description`
+- `search_text`
+- `search_score`
+
+Search scores range from 0 to 1, with higher scores indicating greater textual relevance. An empty list is returned when no matching postings are found.
+
+#### Testing
+
+The search engine can be tested independently of the chatbot by importing `search_jobs()` into a Python terminal.
+
+Test cases include:
+
+- Keyword retrieval and relevance ranking
+- Location and experience-level filtering
+- AND and OR skills filtering
+- Combined search filters
+- Location-only and skills-only searches
+- Technical keyword preservation
+- Case-insensitive matching
+- Singular and plural keyword matching
+- Duplicate posting removal
+- Empty and unmatched queries
 - Top-k boundaries
 - Cosine similarity score boundaries
 - Consistency of ranked results
-- Technical keyword preservation
 
 #### Limitations
 
-Some postings are missing skills. Job descriptions are also included in the searchable text. The experience filter uses the dataset's labels, which can differ from the requirements in the job description.
-
-Search scores represent textual relevance, not the probability of being hired.
+- Search accuracy depends on the quality of the dataset.
+- Missing or poorly formatted skills may result in missed matches.
+- Typo correction and semantic synonym matching are not supported.
+- Parenthesized Boolean expressions and NOT operators are not supported.
+- Search scores represent textual relevance, not the probability of being hired.
 
 ### Resume matching and recommendations
 

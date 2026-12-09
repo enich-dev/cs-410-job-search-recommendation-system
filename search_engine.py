@@ -34,7 +34,18 @@ def location_matches(posting, requested):
 def tokenize(text):
     # Keep technical terms such as C++, C#, .NET and Node.js intact.
     words = re.findall(r'(?u)(?:\.[a-z0-9]+|\b\w+(?:\+\+|#|(?:\.\w+)+)?)', text.casefold())
-    return ['engineer' if w == 'engineering' else w for w in words]
+    aliases = {'engineering': 'engineer', 'engineers': 'engineer',
+               'developers': 'developer', 'analysts': 'analyst', 'jobs': 'job'}
+    return [aliases.get(w, w) for w in words]
+
+# Checks whether a job contains any of the requested skills.
+def skills_match(posting_skills, requested_skills):
+    # AND takes precedence over OR; commas and semicolons also mean OR.
+    available = ' ' + ' '.join(tokenize(posting_skills or '')) + ' '
+    groups = re.split(r'\s+or\s+|[,;]', requested_skills.casefold())
+    return any(all(tokens and (' ' + ' '.join(tokens) + ' ') in available
+                   for tokens in map(tokenize, re.split(r'\s+and\s+', group)))
+               for group in groups)
 
 # Reads job postings from a CSV or ZIP file into a list of dictionaries
 def read_rows(path):
@@ -72,13 +83,14 @@ class SearchEngine:
 
     # Calculates cosine similarity, applies filters, and returns the top-ranked jobs
     def search_jobs(self, query_text, filters=None, top_k=10):
-        if top_k is not None and top_k <= 0 or not self.jobs:
+        if (top_k is not None and top_k <= 0) or not self.jobs:
             return []
         filters = filters or {}
-        location = filters.get('location') or ''
-        level = filters.get('experience_level') or ''
+        location = (filters.get('location') or '').strip()
+        level = (filters.get('experience_level') or '').strip()
+        skills = (filters.get('skills') or '').strip()
         query = (query_text or '').strip()
-        if not query and not (location or level):
+        if not query and not (location or level or skills):
             return []
         scores = cosine_similarity(self.vectorizer.transform([query]), self.matrix)[0] if query else [0.0] * len(self.jobs)
         results = []
@@ -87,11 +99,19 @@ class SearchEngine:
                 continue
             if level and job['experience_level'] != experience(level):
                 continue
+            if skills and not skills_match(job['skills'], skills):
+                continue
             if query and score <= 0:
                 continue
             results.append({**job, 'search_score': float(max(0, min(1, score)))})
         results.sort(key=lambda job: (-job['search_score'], job['job_id']))
-        return results[:top_k]
+        # Remove duplicate postings even when they have different IDs.
+        unique = {}
+        for job in results:
+            key = tuple(' '.join(job[field].casefold().split())
+                        for field in ('title', 'company', 'location', 'description'))
+            unique.setdefault(key, job)
+        return list(unique.values())[:top_k]
 
 @cache
 # Locates the dataset and caches the search engine to avoid rebuilding the index
