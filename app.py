@@ -10,11 +10,11 @@ PROJECT_NAME = "Job Search and Recommendation System"
 
 def show_search_results(text):
     query = parse_query(text, SearchQuery())
-    if not (query.title or query.location or query.experience_level):
-        st.write("Enter a job title, location, or experience level.")
+    if not (query.title or query.location or query.experience_level or query.skills):
+        st.write("Enter a job title, location, experience level, or skills.")
         return
 
-    jobs = search_jobs(query.title, query.location, query.experience_level)
+    jobs = search_jobs(query.title, query.location, query.experience_level, query.skills)
     count = len(jobs)
     if count > RESULT_LIMIT:
         st.write(f"Showing {RESULT_LIMIT} of {count} jobs.")
@@ -25,7 +25,7 @@ def show_search_results(text):
         st.write("No jobs found.")
 
     if query.skills:
-        st.caption(f"Skills requested · {query.skills}. Search uses title, location, and experience.")
+        st.caption(f"Skills filter · {query.skills}")
 
     show_job_cards(jobs[:RESULT_LIMIT])
 

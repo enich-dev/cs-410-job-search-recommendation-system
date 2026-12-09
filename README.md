@@ -192,13 +192,13 @@ Recommendation scores represent textual similarity between the resume and job po
 
 ### Main UI
 
-[`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. Each home search starts fresh.
+[`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. The search bar supports the same filters as chat. Each home search starts fresh.
 
 <!-- Add the main UI setup and usage here. -->
 
 ### Chatbot
 
-Choose **Open chatbot** on the home page and try one of these prompts. Follow-ups like `Only in Jersey City` keep the previous job title and experience level.
+Choose **Open chatbot** on the home page and try one of these prompts. Follow-ups like `Only in Jersey City` keep the previous job title, experience level, and skills.
 
 - `Find Java developer jobs`
 - `Only in Jersey City` (after the previous search)
@@ -207,8 +207,9 @@ Choose **Open chatbot** on the home page and try one of these prompts. Follow-up
 - `Show me Oracle consultant jobs in Jersey City`
 - `Find entry-level jobs in Jersey City`
 - `Find Java developer jobs in Jersey City at entry level`
-- `Find Java developer jobs in Jersey City that require Java or Python`
+- `Developer in Atlanta that requires Java or Python`
+- `Find jobs that require Java and Python`
 
-The chatbot sends title, location, and experience to the search engine. The last prompt also displays the requested skills alongside the results.
+The job title is used to rank results. Location, experience, and skills filter the results. Use `or` to match any listed skill or `and` to require all of them.
 
 [`chatbot.py`](chatbot.py) runs the chat screen, and [`query_parser.py`](query_parser.py) handles search phrasing.
