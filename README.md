@@ -4,12 +4,37 @@ A team project for searching job postings and recommending jobs based on a resum
 
 ## Run locally
 
-```sh
-python3 -m pip install -r requirements.txt
-python3 -m streamlit run app.py
+### 1. Create a virtual environment
+
+**macOS / Linux:**
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
 ```
 
-Open the home page at [localhost:8501](http://localhost:8501).
+**Windows (PowerShell):**
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Run the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the home page at [localhost:8501](http://localhost:8501/).
+
+The application uses Streamlit, scikit-learn, and pypdf. All required libraries are listed in `requirements.txt`.
 
 ## Components
 
@@ -17,26 +42,38 @@ Open the home page at [localhost:8501](http://localhost:8501).
 
 The app uses [`post_edit_trimmed.csv`](post_edit_trimmed.csv), which contains 996 postings with experience labels.
 
-<!-- Add the dataset source and preprocessing steps here. -->
+More up-to-date data can be uploaded by uploading `postings.py` and running `postings_trimmer.py` for preprocessing. Current database source is from old linkedin job postings, found in https://www.kaggle.com/datasets/arshkon/linkedin-job-postings/data. 
+
+The seven required fields for functionality are job_id, company_name, title, description, location, formatted_experience_level, and skills_desc.
 
 ### Search and ranking
 
 The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Document Frequency) and cosine similarity to retrieve and rank job postings based on user queries.
 
-#### Implementation
+#### Features
 
 - Loads job postings from the CSV dataset.
 - Combines job titles, skills, and descriptions into searchable text.
-- Uses unigram tokenization while preserving technical terms such as C++, C#, and .NET.
 - Constructs TF-IDF vectors for job postings and search queries.
-- Calculates cosine similarity to determine relevance.
-- Supports location and experience-level filtering.
+- Calculates cosine similarity to rank results by relevance.
+- Supports location, experience-level, and skills filtering.
+- Supports AND and OR Boolean expressions for skills filtering.
+- Matches requested skills directly against the dataset's skills field.
+- Preserves technical keywords such as C++, C#, .NET, and Node.js.
+- Supports case-insensitive matching and keyword normalization.
+- Supports singular and plural keyword variations.
+- Removes duplicate job postings.
+- Handles empty queries and searches with no matching results.
+- Caches the search index to improve performance.
 - Returns the top-k results in descending order of relevance.
-- Caches the search index to avoid rebuilding it for every query.
 
 #### Dependencies
 
-The search engine uses scikit-learn, included in `requirements.txt`.
+Install scikit-learn:
+
+```sh
+python -m pip install "scikit-learn>=1.5,<2"
+```
 
 #### Example usage
 
@@ -44,61 +81,114 @@ The search engine uses scikit-learn, included in `requirements.txt`.
 from search_engine import search_jobs
 
 results = search_jobs(
-    query_text="java developer",
-    filters={"location": "Jersey City", "experience_level": "entry level"},
+    query_text="developer",
+    filters={
+        "location": "Atlanta",
+        "skills": "Java or Python"
+    },
     top_k=5
 )
 
 for job in results:
-    print(job["title"], job["search_score"])
+    print(job["title"], job["skills"], job["search_score"])
 ```
 
-The `search_jobs()` function accepts three parameters:
+#### Function parameters
 
 - `query_text`: Keywords describing the desired job.
-- `filters`: Optional location and experience-level filters.
-- `top_k`: Maximum number of results to return (default: 10). Use `None` for all matches.
+- `filters`: Optional dictionary containing location, experience level, and skills.
+- `top_k`: Maximum number of results to return (default: 10). Use `None` to return all matching results.
 
-Each returned job contains its posting information and a `search_score` between 0 and 1. Higher scores indicate greater textual similarity to the query.
+#### Skills filtering
 
-#### Manual checks
+The search engine supports Boolean expressions to enforce skill requirements.
 
-Import `search_jobs()` into a Python terminal and try a few cases.
+| Expression | Matching requirement |
+| --- | --- |
+| Java | Must contain Java |
+| Java or Python | Must contain at least one skill |
+| Java and Python | Must contain both skills |
+| Java and Python and SQL | Must contain all three skills |
+| Java and Python or SQL | Must contain both Java and Python, or SQL |
 
-- Keyword searches
-- Location filtering
-- Experience-level filtering
-- Location-only searches
-- Empty queries
-- Unmatched queries
+AND takes precedence over OR. Skills are matched directly against the dataset's skills field. For example, JavaScript does not qualify as a match for Java.
+
+#### Search results
+
+The function returns a list of dictionaries containing:
+
+- `job_id`
+- `title`
+- `company`
+- `company_name`
+- `location`
+- `experience_level`
+- `skills`
+- `description`
+- `search_text`
+- `search_score`
+
+Search scores range from 0 to 1, with higher scores indicating greater textual relevance. An empty list is returned when no matching postings are found.
+
+#### Testing
+
+The search engine can be tested independently of the chatbot by importing `search_jobs()` into a Python terminal.
+
+Test cases include:
+
+- Keyword retrieval and relevance ranking
+- Location and experience-level filtering
+- AND and OR skills filtering
+- Combined search filters
+- Location-only and skills-only searches
+- Technical keyword preservation
+- Case-insensitive matching
+- Singular and plural keyword matching
+- Duplicate posting removal
+- Empty and unmatched queries
 - Top-k boundaries
 - Cosine similarity score boundaries
 - Consistency of ranked results
-- Technical keyword preservation
 
 #### Limitations
 
-Some postings are missing skills. Job descriptions are also included in the searchable text. The experience filter uses the dataset's labels, which can differ from the requirements in the job description.
-
-Search scores represent textual relevance, not the probability of being hired.
+- Search accuracy depends on the quality of the dataset.
+- Missing or poorly formatted skills may result in missed matches.
+- Typo correction and semantic synonym matching are not supported.
+- Parenthesized Boolean expressions and NOT operators are not supported.
+- Search scores represent textual relevance, not the probability of being hired.
 
 ### Resume matching and recommendations
 
-Member 3 added **PDF/TXT resume parsing and content-based recommendations**.
+The application supports PDF and TXT resume uploads and provides content-based job recommendations using the existing dataset of 996 job postings.
 
-1. Open the chatbot from the home page.
-2. Drag a PDF/TXT file into **Attach a resume (PDF or TXT)** (or browse for it).
-3. Click **Find jobs matching this resume** to extract technical skills and see up to
-   ten jobs ranked by TF-IDF/cosine similarity to the resume.
-4. Remove the attachment in the uploader to clear it. Ordinary typed chatbot searches
-   always use the original ranked search, experience filter and job cards.
+How to use
 
-Resume matching uses the same active job postings loaded by `search_engine.get_engine()`
-(currently 996 rows in `post_edit_trimmed.csv`), **not** the older 300-job ZIP.
-The score is textual similarity, not a probability of being hired. Resumes with no
-recognized technical skills return no recommendations rather than weak matches.
-See fictional uploads in `sample_resumes/`, and run integration checks with
-`python -m unittest discover -s tests -v`.
+Start the application and select Open chatbot from the homepage.
+
+Drag and drop a PDF or TXT resume into the Attach a resume (PDF or TXT) uploader, or click Browse files.
+
+Click Find jobs matching this resume.
+
+The application extracts technical skills and displays ranked job recommendations.
+
+Example resumes are available in the sample_resumes/ folder for testing.
+
+Implementation
+
+Resume parsing (resume_parser.py): Extracts text from PDF and TXT resumes using Python and pypdf.
+
+Skill extraction: Uses regular expressions (regex) to identify predefined technical skills, such as Python, SQL, and JavaScript.
+
+Content-based recommendations (recommendation.py): Uses TF-IDF vectorization and cosine similarity from scikit-learn to compare resume content against job descriptions.
+
+Dataset integration (job_data.py): Uses the same 996-job dataset as the regular job search engine.
+
+Chatbot integration (resume_chat.py, chatbot.py): Processes uploaded resumes and displays matching jobs.
+
+The resume recommendation feature operates separately from the regular search engine. Normal chatbot searches continue using the existing query parsing, ranking, and filtering functionality.
+
+Recommendation scores represent textual similarity between the resume and job postings, not the probability of being hired.
 
 ### Main UI
 
