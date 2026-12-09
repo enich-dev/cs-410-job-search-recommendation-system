@@ -4,12 +4,37 @@ A team project for searching job postings and recommending jobs based on a resum
 
 ## Run locally
 
-```sh
-python3 -m pip install -r requirements.txt
-python3 -m streamlit run app.py
+### 1. Create a virtual environment
+
+**macOS / Linux:**
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
 ```
 
-Open the home page at [localhost:8501](http://localhost:8501).
+**Windows (PowerShell):**
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Run the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the home page at [localhost:8501](http://localhost:8501/).
+
+The application uses Streamlit, scikit-learn, and pypdf. All required libraries are listed in `requirements.txt`.
 
 ## Components
 
