@@ -16,8 +16,13 @@ def show_search_results(text):
 
     jobs = search_jobs(query.title, query.location, query.experience_level, query.skills)
     count = len(jobs)
+
+    show_all = False
+
     if count > RESULT_LIMIT:
-        st.write(f"Showing {RESULT_LIMIT} of {count} jobs.")
+        show_all = st.checkbox("Show all results", key=f"home_show_all_{text}")
+        visible_jobs = jobs if show_all else jobs[:RESULT_LIMIT]
+        st.write(f"Showing {len(visible_jobs)} of {count} jobs.")
     elif count:
         noun = "job" if count == 1 else "jobs"
         st.write(f"{count} {noun} found.")
@@ -27,8 +32,7 @@ def show_search_results(text):
     if query.skills:
         st.caption(f"Skills filter · {query.skills}")
 
-    show_job_cards(jobs[:RESULT_LIMIT])
-
+    show_job_cards(jobs if show_all else jobs[:RESULT_LIMIT])
 
 def show_home():
     st.html("""
