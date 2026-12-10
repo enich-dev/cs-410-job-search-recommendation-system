@@ -212,6 +212,39 @@ Choose **Open chatbot** on the home page and try one of these prompts. Follow-up
 
 The job title is used to rank results. Location, experience, and skills filter the results. Use `or` to match any listed skill or `and` to require all of them.
 
-[`chatbot.py`](chatbot.py) runs the chat screen, and [`query_parser.py`](query_parser.py) handles search phrasing.
+#### How it works
 
-The chatbot pulls details like job title and location from each message, sends them to the same search engine the home page uses, and displays the matching listings.
+[`chatbot.py`](chatbot.py) reads the message from `st.chat_input()` and calls `parse_query(prompt, previous)` in [`query_parser.py`](query_parser.py). The parser uses a list of phrases to read the message. It drops starters like `find` or `show me`, looks for a location after `in`, and picks up experience and skills from phrases like `at mid-senior level` and `that require Java or Python`.
+
+If you type `Find developer jobs in Atlanta at mid-senior level that require Java or Python`, these are the details the parser puts in a `SearchQuery`.
+
+| Field | Value |
+| --- | --- |
+| Job title | `developer` |
+| Location | `Atlanta` |
+| Experience level | `mid senior level` |
+| Skills | `Java or Python` |
+
+Streamlit reruns the page when you send a message. We keep the last `SearchQuery` in `st.session_state["active_query"]` and the chat history in `st.session_state["messages"]`. For `What about Seattle?`, the parser copies the last query and swaps in the new city. It also accepts a new experience level or skills if you include them in the follow-up. A full new search builds a fresh `SearchQuery`.
+
+The home page and chatbot both go through [`job_search.py`](job_search.py). It cleans up the experience label by dropping the trailing `level` and sends the title and filters to [`search_engine.py`](search_engine.py). This is the call the Atlanta prompt turns into.
+
+```python
+from search_engine import search_jobs
+
+results = search_jobs(
+    "developer",
+    filters={
+        "location": "Atlanta",
+        "experience_level": "mid senior",
+        "skills": "Java or Python",
+    },
+    top_k=None,
+)
+```
+
+The engine checks `Java or Python` against each posting's listed skills and ranks matches with TF-IDF and cosine similarity. On our CSV, the Atlanta search finds **Sr Java Developer**. Switching to Seattle with the same role, experience level, and skills gets zero matches. If you only give it a city and experience level, it filters by those and sorts the matches by job ID.
+
+`top_k=None` gives the chatbot the full list, so it can tell you the total. Each reply saves the message text and up to `RESULT_LIMIT` jobs, which is set to five. The home page and chat both call `show_job_cards()` from [`job_cards.py`](job_cards.py) to show the title, company, and location with an expandable description.
+
+You can also upload a resume from the chat screen. When you click **Find jobs matching this resume**, [`resume_chat.py`](resume_chat.py) handles the file and the recommendations show up as another reply.
