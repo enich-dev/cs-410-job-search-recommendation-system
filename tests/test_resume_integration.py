@@ -118,11 +118,16 @@ class TeamSearchRegressionTests(unittest.TestCase):
         self.assertEqual(messages[-1]["jobs"][0]["job_id"], "3902350304")
         self.assertNotIn("resume_mode", messages[-1])
 
-    def test_original_chatbot_skill_phrase_reply_unchanged(self):
+    def test_chatbot_skill_phrase_filters_results(self):
         messages, _ = run_chatbot_once("Find Python developer jobs requiring SQL")
-        self.assertIn("Showing 5 of 112 jobs", messages[-1]["text"])
-        self.assertIn("Skills requested · SQL", messages[-1]["text"])
-        self.assertNotIn("resume_mode", messages[-1])
+        reply = messages[-1]
+        expected = search_jobs("Python developer", "", skills="SQL")
+        self.assertTrue(reply["jobs"])
+        self.assertEqual([job["job_id"] for job in reply["jobs"]],
+                         [job["job_id"] for job in expected[:5]])
+        self.assertTrue(all("sql" in tokenize(job["skills"]) for job in reply["jobs"]))
+        self.assertIn("requiring SQL", reply["text"])
+        self.assertNotIn("resume_mode", reply)
 
     def test_typed_python_still_uses_teammate_search(self):
         messages, _ = run_chatbot_once("python")
@@ -176,6 +181,17 @@ class ResumeIntegrationTests(unittest.TestCase):
         scores = [job["profile_score"] for job in answer["resume_jobs"]]
         self.assertEqual(scores, sorted(scores, reverse=True))
         self.assertTrue(all(score >= 0.10 for score in scores))
+
+    def test_resume_recommendations_remove_duplicates_before_limit(self):
+        sample = PROJECT_DIR / "sample_resumes" / "03_midlevel_data_analyst.txt"
+        jobs = build_resume_reply(ExampleUpload(sample.name, sample.read_bytes()))["resume_jobs"]
+        unique = {
+            tuple(" ".join(job[field].casefold().split())
+                  for field in ("title", "company", "location", "description"))
+            for job in jobs
+        }
+        self.assertEqual(len(jobs), 10)
+        self.assertEqual(len(unique), len(jobs))
 
     def test_no_skills_does_not_create_weak_job_matches(self):
         answer = build_resume_reply(ExampleUpload("generic.txt", b"I need any job. Please hire me."))

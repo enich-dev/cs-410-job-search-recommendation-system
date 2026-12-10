@@ -76,7 +76,12 @@ def find_matching_jobs(profile, jobs, location="", max_results=10):
         })
 
     results.sort(key=lambda job: job["profile_score"], reverse=True)
-    return results[:max_results]
+    unique = {}
+    for job in results:
+        key = tuple(" ".join(job[field].casefold().split())
+                    for field in ("title", "company", "location", "description"))
+        unique.setdefault(key, job)
+    return list(unique.values())[:max_results]
 
 
 # Member 3: use the SAME in-memory jobs as the team's ranked search engine.
