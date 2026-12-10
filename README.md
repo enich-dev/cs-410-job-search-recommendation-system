@@ -66,6 +66,7 @@ The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Docum
 - Handles empty queries and searches with no matching results.
 - Caches the search index to improve performance.
 - Returns the top-k results in descending order of relevance.
+- Supports returning all matching job postings by setting `top_k=None`.
 
 #### Dependencies
 
@@ -194,7 +195,13 @@ Recommendation scores represent textual similarity between the resume and job po
 
 [`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. The search bar supports the same filters as chat. Each home search starts fresh.
 
-<!-- Add the main UI setup and usage here. -->
+#### Search results display
+
+- Displays the top five ranked job postings by default.
+- Provides a "Show all results" option when more than five jobs match a query.
+- Displays the number of visible results and total matching jobs.
+- Allows users to collapse the results back to the top five.
+- Preserves relevance ranking and all applied search filters.
 
 ### Chatbot
 
@@ -245,6 +252,6 @@ results = search_jobs(
 
 The engine checks `Java or Python` against each posting's listed skills and ranks matches with TF-IDF and cosine similarity. On our CSV, the Atlanta search finds **Sr Java Developer**. Switching to Seattle with the same role, experience level, and skills gets zero matches. If you only give it a city and experience level, it filters by those and sorts the matches by job ID.
 
-`top_k=None` gives the chatbot the full list, so it can tell you the total. Each reply saves the message text and up to `RESULT_LIMIT` jobs, which is set to five. The home page and chat both call `show_job_cards()` from [`job_cards.py`](job_cards.py) to show the title, company, and location with an expandable description.
+`top_k=None` gives the chatbot all the matches so it can show the total. Each reply saves the full list in `st.session_state["messages"]` and shows five jobs by default. If more than five jobs match, that reply gets its own **Show all results** checkbox. You can expand or collapse one reply at a time. The home page and chat both call `show_job_cards()` from [`job_cards.py`](job_cards.py) to show the title, company, and location with an expandable description.
 
 You can also upload a resume from the chat screen. When you click **Find jobs matching this resume**, [`resume_chat.py`](resume_chat.py) handles the file and the recommendations show up as another reply.
