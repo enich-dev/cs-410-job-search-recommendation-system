@@ -66,6 +66,7 @@ The search engine (`search_engine.py`) uses TF-IDF (Term Frequency-Inverse Docum
 - Handles empty queries and searches with no matching results.
 - Caches the search index to improve performance.
 - Returns the top-k results in descending order of relevance.
+- Supports returning all matching job postings by setting `top_k=None`.
 
 #### Dependencies
 
@@ -194,7 +195,13 @@ Recommendation scores represent textual similarity between the resume and job po
 
 [`app.py`](app.py) handles the home page and navigation. Enter a search like `Java developer in Jersey City` to see the total and the first five ranked jobs below the search bar. The search bar supports the same filters as chat. Each home search starts fresh.
 
-<!-- Add the main UI setup and usage here. -->
+#### Search results display
+
+- Displays the top five ranked job postings by default.
+- Provides a "Show all results" option when more than five jobs match a query.
+- Displays the number of visible results and total matching jobs.
+- Allows users to collapse the results back to the top five.
+- Preserves relevance ranking and all applied search filters.
 
 ### Chatbot
 
