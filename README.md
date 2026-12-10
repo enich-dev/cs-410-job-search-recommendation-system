@@ -213,3 +213,5 @@ Choose **Open chatbot** on the home page and try one of these prompts. Follow-up
 The job title is used to rank results. Location, experience, and skills filter the results. Use `or` to match any listed skill or `and` to require all of them.
 
 [`chatbot.py`](chatbot.py) runs the chat screen, and [`query_parser.py`](query_parser.py) handles search phrasing.
+
+The chatbot pulls details like job title and location from each message, sends them to the same search engine the home page uses, and displays the matching listings.
