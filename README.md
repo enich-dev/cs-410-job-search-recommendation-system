@@ -252,6 +252,6 @@ results = search_jobs(
 
 The engine checks `Java or Python` against each posting's listed skills and ranks matches with TF-IDF and cosine similarity. On our CSV, the Atlanta search finds **Sr Java Developer**. Switching to Seattle with the same role, experience level, and skills gets zero matches. If you only give it a city and experience level, it filters by those and sorts the matches by job ID.
 
-`top_k=None` gives the chatbot the full list, so it can tell you the total. Each reply saves the message text and up to `RESULT_LIMIT` jobs, which is set to five. The home page and chat both call `show_job_cards()` from [`job_cards.py`](job_cards.py) to show the title, company, and location with an expandable description.
+`top_k=None` gives the chatbot all the matches so it can show the total. Each reply saves the full list in `st.session_state["messages"]` and shows five jobs by default. If more than five jobs match, that reply gets its own **Show all results** checkbox. You can expand or collapse one reply at a time. The home page and chat both call `show_job_cards()` from [`job_cards.py`](job_cards.py) to show the title, company, and location with an expandable description.
 
 You can also upload a resume from the chat screen. When you click **Find jobs matching this resume**, [`resume_chat.py`](resume_chat.py) handles the file and the recommendations show up as another reply.

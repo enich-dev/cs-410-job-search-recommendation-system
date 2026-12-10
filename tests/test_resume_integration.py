@@ -49,6 +49,7 @@ def run_chatbot_once(text=None, upload=None, click_upload=False, session=None):
         setattr(fake, name, lambda *args, **kwargs: None)
     fake.file_uploader = lambda *args, **kwargs: upload
     fake.button = lambda *args, **kwargs: click_upload
+    fake.checkbox = lambda *args, **kwargs: False
     fake.chat_input = lambda *args, **kwargs: text
 
     # Fake job cards so importing the teammate's UI doesn't require Streamlit.
@@ -111,10 +112,11 @@ class TeamSearchRegressionTests(unittest.TestCase):
         for term in ("c++", "c#", ".net", "node.js"):
             self.assertIn(term, tokens)
 
-    def test_original_chatbot_software_engineer_reply_unchanged(self):
+    def test_chatbot_software_engineer_reply_keeps_all_results(self):
         messages, _ = run_chatbot_once("Software engineer")
         self.assertEqual(messages[-1]["text"],
-                         "Showing 5 of 206 jobs for “Software engineer”.")
+                         "206 jobs for “Software engineer” found.")
+        self.assertEqual(len(messages[-1]["jobs"]), 206)
         self.assertEqual(messages[-1]["jobs"][0]["job_id"], "3902350304")
         self.assertNotIn("resume_mode", messages[-1])
 
@@ -124,14 +126,14 @@ class TeamSearchRegressionTests(unittest.TestCase):
         expected = search_jobs("Python developer", "", skills="SQL")
         self.assertTrue(reply["jobs"])
         self.assertEqual([job["job_id"] for job in reply["jobs"]],
-                         [job["job_id"] for job in expected[:5]])
+                         [job["job_id"] for job in expected])
         self.assertTrue(all("sql" in tokenize(job["skills"]) for job in reply["jobs"]))
         self.assertIn("requiring SQL", reply["text"])
         self.assertNotIn("resume_mode", reply)
 
     def test_typed_python_still_uses_teammate_search(self):
         messages, _ = run_chatbot_once("python")
-        self.assertEqual(messages[-1]["text"], "Showing 5 of 50 jobs for “python”.")
+        self.assertEqual(messages[-1]["text"], "50 jobs for “python” found.")
         self.assertNotIn("resume_mode", messages[-1])
 
     def test_followup_still_uses_previous_title(self):
@@ -139,14 +141,14 @@ class TeamSearchRegressionTests(unittest.TestCase):
         run_chatbot_once("Java developer in Jersey City", session=session)
         messages, _ = run_chatbot_once("Only in Jersey City", session=session)
         self.assertEqual(messages[-1]["text"],
-                         "1 job for “Java developer” in Jersey City.")
+                         "1 job for “Java developer” in Jersey City found.")
         self.assertEqual(messages[-1]["jobs"][0]["job_id"], "3884912496")
 
     def test_text_search_does_not_use_resume_even_if_file_selected(self):
         uploaded = ExampleUpload("resume.txt", b"Python SQL Git")
         messages, _ = run_chatbot_once("Software engineer", upload=uploaded)
         self.assertEqual(messages[-1]["text"],
-                         "Showing 5 of 206 jobs for “Software engineer”.")
+                         "206 jobs for “Software engineer” found.")
         self.assertNotIn("resume_mode", messages[-1])
 
 
@@ -237,7 +239,7 @@ class ResumeIntegrationTests(unittest.TestCase):
         messages, _ = run_chatbot_once("Software engineer", session=session)
         self.assertTrue(messages[1]["resume_mode"])
         self.assertEqual(messages[-1]["text"],
-                         "Showing 5 of 206 jobs for “Software engineer”.")
+                         "206 jobs for “Software engineer” found.")
 
 
 if __name__ == "__main__":
