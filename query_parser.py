@@ -38,8 +38,18 @@ def _split_location(words: list[str]) -> tuple[list[str], list[str]]:
     return words, []
 
 
+def _split_experience_suffix(words: list[str]) -> tuple[list[str], str]:
+    for index in range(max(0, len(words) - 4), len(words) - 1):
+        if words[index].lower() == "at":
+            label = " ".join(words[index + 1:]).lower().replace("-", " ")
+            if label in EXPERIENCE_LEVELS:
+                return words[:index], label
+    return words, ""
+
+
 def parse_query(message: str, previous: SearchQuery) -> SearchQuery:
     words = " ".join(message.split()).strip(" .!?").split()
+    words, experience_level = _split_experience_suffix(words)
     lowercase_words = [word.lower() for word in words]
 
     skills = ""
@@ -52,19 +62,10 @@ def parse_query(message: str, previous: SearchQuery) -> SearchQuery:
         words = words[:start]
         if trailing_location:
             words += ["in", *trailing_location]
+        words, level_before_skills = _split_experience_suffix(words)
+        experience_level = experience_level or level_before_skills
         lowercase_words = [word.lower() for word in words]
         break
-
-    experience_level = ""
-    for length in (3, 2, 1):
-        if len(words) <= length or lowercase_words[-length - 1] != "at":
-            continue
-        label = " ".join(lowercase_words[-length:]).replace("-", " ")
-        if label in EXPERIENCE_LEVELS:
-            experience_level = label
-            words = words[:-length - 1]
-            lowercase_words = lowercase_words[:-length - 1]
-            break
 
     follow_up = _prefix_length(lowercase_words, FOLLOW_UP_PREFIXES)
     if follow_up:
